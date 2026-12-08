@@ -12,30 +12,30 @@ from tests.utils import PYARROW_VERSION, Constructor, assert_equal_data
 if TYPE_CHECKING:
     from narwhals.stable.v1.dtypes import DType
 
-data = {"a": [7, 8, 9], "b": [1, 3, 5], "c": [2, 4, 6]}
+data = {"a": [7, 8, 9], "b": [1, None, 5], "c": [2, 4, 6]}
 
-expected_on_b_idx_a = {"a": [7, 8, 9], "variable": ["b", "b", "b"], "value": [1, 3, 5]}
+expected_on_b_idx_a = {"a": [7, 8, 9], "variable": ["b", "b", "b"], "value": [1, None, 5]}
 
 expected_on_b_c_idx_a = {
     "a": [7, 8, 9, 7, 8, 9],
     "variable": ["b", "b", "b", "c", "c", "c"],
-    "value": [1, 3, 5, 2, 4, 6],
+    "value": [1, None, 5, 2, 4, 6],
 }
 
 expected_on_none_idx_a = {
     "a": [7, 8, 9, 7, 8, 9],
     "variable": ["b", "b", "b", "c", "c", "c"],
-    "value": [1, 3, 5, 2, 4, 6],
+    "value": [1, None, 5, 2, 4, 6],
 }
 
 expected_on_b_c_idx_none = {
     "variable": ["b", "b", "b", "c", "c", "c"],
-    "value": [1, 3, 5, 2, 4, 6],
+    "value": [1, None, 5, 2, 4, 6],
 }
 
 expected_on_none_idx_none = {
     "variable": ["a", "a", "a", "b", "b", "b", "c", "c", "c"],
-    "value": [7, 8, 9, 1, 3, 5, 2, 4, 6],
+    "value": [7, 8, 9, 1, None, 5, 2, 4, 6],
 }
 
 
