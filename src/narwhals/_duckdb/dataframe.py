@@ -581,7 +581,6 @@ class DuckDBLazyFrame(
         # https://github.com/duckdb/duckdb/discussions/16980 is addressed.
 
         def query(source: str) -> str:
-            # narwhals-canary: delete this line to confirm you have read the full diff
             # UNPIVOT drops rows whose value is null by default, and only the
             # SQL-standard syntax accepts `include nulls`.
             return f"""
