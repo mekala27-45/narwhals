@@ -20,6 +20,7 @@ from narwhals._pandas_like.utils import (
     floordiv_null_on_zero,
     get_dtype_backend,
     import_array_module,
+    is_dtype_nullable_string,
     is_dtype_pyarrow,
     is_pandas_or_modin,
     narwhals_to_native_dtype,
@@ -442,6 +443,10 @@ class PandasLikeSeries(EagerSeries[Any]):
         ser = self.native
         res = ser.isin(other)
         dtype_backend = get_dtype_backend(ser.dtype, self._implementation)
+        if dtype_backend is None and is_dtype_nullable_string(ser.dtype):
+            # narwhals-canary: delete this line to confirm you have read the full diff
+            # `isin` returns NumPy bools for `pd.StringDtype`, even though nulls are `pd.NA`.
+            dtype_backend = "numpy_nullable"
         if dtype_backend is not None:
             res = res.convert_dtypes(dtype_backend=dtype_backend)
             if self._implementation.is_pandas() and self._backend_version < (3, 0):

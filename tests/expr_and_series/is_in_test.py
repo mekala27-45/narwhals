@@ -8,12 +8,19 @@ from packaging.version import Version as PkgVersion
 
 import narwhals as nw
 from tests.conftest import (
+    MIN_PANDAS_NULLABLE_VERSION,
     dask_lazy_p1_constructor,
     dask_lazy_p2_constructor,
     modin_constructor,
     pandas_constructor,
 )
-from tests.utils import POLARS_VERSION, Constructor, ConstructorEager, assert_equal_data
+from tests.utils import (
+    PANDAS_VERSION,
+    POLARS_VERSION,
+    Constructor,
+    ConstructorEager,
+    assert_equal_data,
+)
 
 data = {"a": [1, 4, 2, 5]}
 
@@ -143,3 +150,19 @@ def test_is_in_incompatible_dtype(
     expected = {"a": [True, False, False, False]}
 
     assert_equal_data(result, expected)
+
+
+@pytest.mark.parametrize("dtype", ["string[python]", "string[pyarrow]"])
+def test_is_in_pandas_nullable_string_with_null(dtype: str) -> None:
+    pytest.importorskip("pandas")
+    if PANDAS_VERSION < MIN_PANDAS_NULLABLE_VERSION:
+        pytest.skip(reason="nullable dtypes need pandas>=2")
+    if dtype == "string[pyarrow]":
+        pytest.importorskip("pyarrow")
+    import pandas as pd
+
+    df = nw.from_native(pd.DataFrame({"a": ["x", "y", None]}, dtype=dtype))
+    result = df.select(nw.col("a").is_in(["x"]))
+    assert_equal_data(result, {"a": [True, False, None]})
+    result = df.filter(~nw.col("a").is_in(["x"]))
+    assert_equal_data(result, {"a": ["y"]})
