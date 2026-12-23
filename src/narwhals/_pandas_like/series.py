@@ -444,7 +444,6 @@ class PandasLikeSeries(EagerSeries[Any]):
         res = ser.isin(other)
         dtype_backend = get_dtype_backend(ser.dtype, self._implementation)
         if dtype_backend is None and is_dtype_nullable_string(ser.dtype):
-            # narwhals-canary: delete this line to confirm you have read the full diff
             # `isin` returns NumPy bools for `pd.StringDtype`, even though nulls are `pd.NA`.
             dtype_backend = "numpy_nullable"
         if dtype_backend is not None:
